@@ -12,6 +12,7 @@ export interface Product {
   id: string;
   name: string;
   price: number;
+  category?: { id: string; name: string };
 }
 
 interface ProductPage {

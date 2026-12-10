@@ -12,8 +12,10 @@ export class HomePage {
   readonly searchButton: Locator;
   readonly productCards: Locator;
   readonly pageButtons: Locator;
+  readonly sortControl: Locator;
 
   constructor(private readonly page: Page) {
+    this.sortControl = page.getByRole('combobox', { name: 'sort' });
     this.searchBox = page.getByRole('textbox', { name: 'Search' });
     this.searchButton = page.getByRole('button', { name: 'Search', exact: true });
     // Each product card is a link that contains the product name as a level-5 heading.
@@ -41,6 +43,16 @@ export class HomePage {
     const response = this.nextProductsResponse();
     await this.searchBox.fill(term);
     await this.searchButton.click();
+    await this.waitForGridToShow(await response);
+  }
+
+  /**
+   * Chooses a sort option by its visible label, e.g. "Price (High - Low)", then
+   * waits until the grid shows the products in the sorted response.
+   */
+  async sortBy(label: string): Promise<void> {
+    const response = this.nextProductsResponse();
+    await this.sortControl.selectOption({ label });
     await this.waitForGridToShow(await response);
   }
 
