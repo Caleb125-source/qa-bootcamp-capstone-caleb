@@ -14,6 +14,7 @@
 | R9 Price edges dropped or wrongly included | Exact price at the edge, one cent either side, min equal to max, min above max | API (automated) and by hand |
 | R11 Sort wrong across pages | Name and price, both directions, across every page; sort combined with search and filters | API (automated) and UI (automated) |
 | R12 Category filter wrong or missing | Every sub-category, a parent category, two categories at once | API (automated) and UI (automated) |
+| R13 Search text containing code runs on the page | HTML, a script tag and special characters typed into the search box; the "Searched for" label must show them as plain text | UI (automated) |
 | R14 Invalid input causes a server error | Unknown sort option, bad price values, page 0 or a negative page | API (automated) |
 | R15 Empty search leaves old results | Clear the box and search again | UI (automated) |
 
@@ -22,6 +23,7 @@
 | Item | Reason |
 | --- | --- |
 | R5 Live site isn't the same as 2.4 | Can't be tested: we have no release candidate. Handled by stating the assumption and making the recommendation conditional. |
+| R10 Shoppers using a keyboard or a phone can't use the filters | The product owner said mobile and accessibility are "not decided for this release" (Q13), so they aren't release criteria. Problems I notice while testing are reported as information, not as a reason to hold. |
 | R16 Names with accents or special characters sorting oddly | Low likelihood and low impact. The catalogue has no such names, and I can't add products. |
 | Creating, editing or deleting products (including checking whether anyone can add products) | It would put more junk into a catalogue every team shares. I'll raise it as a question instead (Q16). |
 | Brand filter, eco-friendly filter, CO₂ rating sort | Not in the product owner's list. I'm treating them as out of scope until Q9 is answered. |
@@ -32,33 +34,64 @@
 
 ## 3. Assumptions
 
-| # | Assumption | From | Affects |
+The product owner answered on Thursday 10 December. I sent 17 questions (Q1–Q17). A18–A25 are assumptions I never sent as questions. Each row's **Source** says what the rule now rests on:
+
+- **Product owner:** their answer settles the rule. It is quoted, and it replaces my assumption.
+- **Product owner, in part:** their answer settles part of the rule. The rest stays my assumption, and the row says which part.
+- **My assumption, product owner: not decided:** they chose not to decide, so I keep a stated assumption, and the report labels it as mine.
+- **My assumption:** the question wasn't answered, or wasn't asked.
+
+Result: 4 settled (A1, A4, A7, A10), 5 settled in part (A3, A11, A12, A18, A19), 3 kept because the answer was "not decided" (A13, A19's length limit, A21), and the rest still mine.
+
+| # | Assumption | Source | Affects |
 | --- | --- | --- | --- |
-| A1 | Search matches text **anywhere in the name**, so "hammer" finds Sledgehammer | Q1 | R1 |
-| A2 | Search looks at **product names only** | Q2 | R1 |
-| A3 | An empty search shows **all products** and clears the "Searched for" label | Q3 | R15 |
-| A4 | A new search **keeps** the category, price range and sort already chosen | Q4 | R4 |
-| A5 | Ticking a parent category shows **all its sub-categories' products** | Q5 | R12 |
-| A6 | Ticking two categories shows products from **either one** | Q6 | R12 |
-| A7 | Price limits **include** the edge values (a $20.00 product appears for $10–$20) | Q7 | R9 |
-| A8 | The default view hides **no products**; the slider covers up to the highest price | Q8 | R2 |
-| A9 | Only **name and price** sorts are in scope | Q9 | Scope |
-| A10 | Sort applies to **all results across every page** | Q10 | R11 |
-| A11 | "Quick" means results shown **within 2 seconds, 95% of the time**; the API answers within 1 second | Q11 | R7 |
-| A12 | "Easy to understand" requires active filters on show, a clear no-results message and a way to clear filters. A result count is nice to have. | Q12 | R10, R15 |
-| A13 | Basic keyboard use and mobile layout are expected; a full accessibility audit isn't | Q13 | R10 |
-| A14 | Invalid input gets a **clear 4xx error**; any 500 is a defect | Q14 | R14 |
-| A15 | The **live site behaves the same as release 2.4** | Q15 | Whole recommendation |
-| A16 | "TDO" products are **test data** that won't be in production; they're reported as a data risk, not a 2.4 code defect | Q16 | R3 |
-| A17 | **Hold** the release for missing or wrong results, or a crash, in search, filter or sort; speed and cosmetic issues can **ship as known risks** | Q17 | Recommendation |
-| A18 | Search **ignores capitals and extra spaces**, and a search of several words finds names that contain **all of them, in any order** | Q18 | R1, R15 |
-| A19 | Search text is **plain text**: `%`, `_`, quotes and HTML have no special meaning, and a very long search (1,000 characters) is either answered or refused with a 4xx | Q19 | R1, R14 |
-| A20 | Price limits accept **decimals** (10.50), and 10, 10.0 and 10.00 mean the same | Q20 | R9 |
-| A21 | Name sort **ignores capitals**. When names or prices are equal, **any order** is fine, but across all pages **each product appears exactly once** | Q21 | R11 |
-| A22 | Changing the search, category or price **returns the shopper to page 1**. Asking the API for a page past the last one gives an **empty list**, not an error | Q22 | R8 |
-| A23 | The results on screen always match the **latest** search and filters; an older response **never replaces** newer results | Q23 | R6 |
-| A24 | Moving the slider sends a request **once the shopper stops**, not one per step | Q24 | R7 |
-| A25 | The category filter lists **exactly the categories** returned by `GET /categories/tree` | Q25 | R12 |
+| A1 | Search matches text **anywhere in the name**, so "hammer" finds Sledgehammer | **Product owner (Q1):** "Yes, anywhere in the name." | R1 |
+| A2 | Search looks at **product names only** | My assumption: Q2 not answered | R1 |
+| A3 | An empty search shows **all products** and clears the "Searched for" label | **Product owner, in part (Q3):** "It shows the full catalogue." Clearing the "Searched for" label is still my assumption: not answered. | R15 |
+| A4 | A new search **keeps** the category, price range and sort already chosen | **Product owner (Q4):** "Yes, all of them apply together." | R4 |
+| A5 | Ticking a parent category shows **all its sub-categories' products** | My assumption: Q5 not answered | R12 |
+| A6 | Ticking two categories shows products from **either one** | My assumption: Q6 not answered | R12 |
+| A7 | Price limits **include** the edge values (a $20.00 product appears for $10–$20) | **Product owner (Q7):** "Yes, both ends." | R9 |
+| A8 | The default view hides **no products**; the slider covers up to the highest price | My assumption: Q8 not answered | R2 |
+| A9 | Only **name and price** sorts are in scope | My assumption: Q9 not answered | Scope |
+| A10 | Sort applies to **all results across every page** | **Product owner (Q10):** "All results." | R11 |
+| A11 | "Quick" means results shown **within 2 seconds, 95% of the time**; the API answers within 1 second | **Product owner, in part (Q11):** "Within about 2 seconds under normal conditions." The 95% figure, the 1 s API limit and the first page load are still my assumptions: not stated. | R7 |
+| A12 | "Easy to understand" requires active filters on show, a clear no-results message and a way to clear filters. A result count is nice to have. | **Product owner, in part (Q12):** no results gives "a clear message, never a blank page." Showing active filters and a way to clear them is still my assumption: not answered. | R10, R15 |
+| A13 | Keyboard use and mobile layout are **not release criteria** for 2.4. I still note problems I see, and report them as information, not as a reason to hold. | **My assumption, product owner: not decided (Q13):** "Not decided for this release." I had assumed basic keyboard and mobile support was expected. I've dropped that, because a release can't be held against a requirement nobody has set. | R10 |
+| A14 | Invalid input gets a **clear 4xx error**; any 500 is a defect | My assumption: Q14 not answered | R14 |
+| A15 | The **live site behaves the same as release 2.4** | My assumption: Q15 not answered | Whole recommendation |
+| A16 | "TDO" products are **test data** that won't be in production; they're reported as a data risk, not a 2.4 code defect | My assumption: Q16 not answered | R3 |
+| A17 | **Hold** the release for missing or wrong results, or a crash, in search, filter or sort; speed and cosmetic issues can **ship as known risks** | My assumption: Q17 not answered | Recommendation |
+| A18 | Search **ignores capitals and extra spaces**, and a search of several words finds names that contain **all of them, in any order** | **Product owner, in part (not asked):** "Capital letters don't matter", and spaces at the start or end are ignored. Spaces between words and several-word searches are still my assumption: not asked. | R1, R15 |
+| A19 | Search text is **plain text**: `%`, `_`, quotes and HTML have no special meaning, and a very long search (1,000 characters) is either answered or refused with a 4xx | **Product owner, in part (not asked):** special characters "are treated as plain text, and they must never break the page." **Maximum length: not decided**, so a 1,000-character search being answered or refused with a 4xx (never a 500) stays my assumption. | R1, R14 |
+| A20 | Price limits accept **decimals** (10.50), and 10, 10.0 and 10.00 mean the same | My assumption: not asked | R9 |
+| A21 | Name sort **ignores capitals**. When names or prices are equal, **any order** is fine, but across all pages **each product appears exactly once** | **My assumption, product owner: not decided (equal prices):** "Use your judgement and state an assumption." This is that assumption. Capitals in name sort: not asked. | R11 |
+| A22 | Changing the search, category or price **returns the shopper to page 1**. Asking the API for a page past the last one gives an **empty list**, not an error | My assumption: not asked | R8 |
+| A23 | The results on screen always match the **latest** search and filters; an older response **never replaces** newer results | My assumption: not asked | R6 |
+| A24 | Moving the slider sends a request **once the shopper stops**, not one per step | My assumption: not asked | R7 |
+| A25 | The category filter lists **exactly the categories** returned by `GET /categories/tree` | My assumption: not asked | R12 |
+
+### 3.1 What the product owner's answers changed
+
+I checked every answer against the assumptions, the risks and the scenarios. An answer changes a risk only if it changes its likelihood, its impact or what its tests check. A defect I had already seen doesn't become more likely because the product owner agreed with me, so no score changed.
+
+**Assumptions (section 3)**
+- A1, A4, A7 and A10 are now sourced to the product owner's answers. A3, A11, A12, A18 and A19 are sourced to them in part.
+- A13 is reworded. I had assumed keyboard and mobile support was expected. The answer was "not decided", so it is now my assumption that they aren't release criteria.
+- A19's length limit and A21 stay my assumptions, because the answer was "not decided".
+- A18–A25 cite "not asked": I never sent Q18–Q25.
+
+**Risks (section 4)**
+- **R13 is now in scope**, with new scenario R13-01. The product owner said special characters "must never break the page". That makes safe handling of search text a stated requirement for the page, and only the API was tested for it (R14-06).
+- **R10 is added to Exclusions** with the product owner's reason: not decided for this release (Q13). It was out of scope before, but the reason wasn't written down.
+- **R7:** the test idea now uses the product owner's limit of about 2 s, instead of "the agreed limit".
+- **R1, R4, R15:** the "Why" now cites the product owner. These defects now break confirmed behaviour, not just my assumption. Scores unchanged.
+
+**Scenarios (section 5)**
+- **New: R13-01**, special characters and HTML in the UI search box.
+- **Sources:** 44 scenarios now cite the product owner's answer, a "not decided" answer, or "not asked", instead of Q1–Q25.
+- **Expected results:** none changed. No answer contradicted an expected result.
+- **R7-02 stays *Measure*.** The limit is now the product owner's, but it is "about 2 seconds under normal conditions". A shared public site tested from CI isn't normal conditions, so a hard pass/fail would fail at random. The report compares the results with 2 s instead (section 6.3).
 
 ## 4. Risks
 
@@ -68,13 +101,13 @@ Rows are sorted by score, and by impact when scores tie.
 
 | # | Risk | Likelihood | Impact | Score | Why | A test idea |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Search misses products that should match | High | High | 9 | "hammer" doesn't find Sledgehammer. A shopper who can't find a product can't buy it. | For several search terms, compare the results with every catalogue product whose name contains the term, fetched live from the API. |
+| 1 | Search misses products that should match | High | High | 9 | "hammer" doesn't find Sledgehammer, and the product owner has confirmed it should (Q1). A shopper who can't find a product can't buy it. | For several search terms, compare the results with every catalogue product whose name contains the term, fetched live from the API. |
 | 2 | Products over $100 are hidden by default | High | High | 9 | The price range starts at $1–$100, so workbenches and cordless drills never show unless the shopper moves the slider. These are the highest-value sales. | Load the home page with no filters; check that the most expensive product in the API appears when sorting by price, high to low. |
 | 3 | Test products ("TDO …") are shown to shoppers | High | High | 9 | Junk names, wrong pictures and fake prices damage trust in the shop. The API docs suggest anyone can add products. | Tick each category; check no product has a "TDO" name or "Synthetic product" description. Ask who creates them. |
-| 4 | Searching ignores the price range already set | High | Medium | 6 | A shopper who set a $20 limit sees $20.14 items. The results look wrong. | Set a price range, then search; check every result is inside the range. |
+| 4 | Searching ignores the price range already set | High | Medium | 6 | A shopper who set a $20 limit sees $20.14 items. The results look wrong, and the product owner has confirmed all filters should apply together (Q4). | Set a price range, then search; check every result is inside the range. |
 | 5 | The live site isn't the same as release 2.4 | Medium | High | 6 | The footer shows v2.5. If the code differs, our test results may not apply to what ships Friday. | Confirm the version with the team; make the recommendation conditional if unclear. |
 | 6 | Results don't match the filters after quick slider moves | Medium | High | 6 | Each slider step sends a request, and older answers can arrive last. The grid then shows $48 items under a $20 limit. | Move the slider quickly; check every product shown is inside the final range. |
-| 7 | Search and filtering are slow, or the site stops responding | Medium | High | 6 | One slider movement sent 80 requests, and the site briefly stopped responding. Slow results lose shoppers. | Time search and filter results against the agreed limit; count the requests sent per slider movement. |
+| 7 | Search and filtering are slow, or the site stops responding | Medium | High | 6 | One slider movement sent 80 requests, and the site briefly stopped responding. Slow results lose shoppers. | Time search and filter results against the product owner's limit of about 2 s (Q11); count the requests sent per slider movement. |
 | 8 | Changing a filter while on a later page shows an empty or wrong page | Medium | Medium | 4 | The shopper thinks nothing matches. | Go to page 2, then pick a category with few products; check results appear on page 1. |
 | 9 | Prices exactly at the edge of the range are dropped or wrongly included | Medium | Medium | 4 | The slider moves in whole dollars but prices have cents ($20.14 next to a $20 limit). | Set the range to an exact product price; check that product is included, and that one cent above is not. |
 | 10 | Shoppers using a keyboard or a phone can't use the filters | Medium | Medium | 4 | Those shoppers can't narrow results, and there may be legal exposure. | Do search, filter and sort with the keyboard only, and on a small mobile screen. |
@@ -82,12 +115,12 @@ Rows are sorted by score, and by impact when scores tie.
 | 12 | The category filter returns wrong or missing products | Low | High | 3 | Shoppers can't find products. The API returns 0 products for parent categories. | For each category, compare the UI results with the API results; tick a parent category; tick two categories at once. |
 | 13 | Search text containing code runs on the page | Low | High | 3 | A security hole. The "Searched for:" label echoes whatever the shopper typed. | Search for `<script>` and other HTML; check it's shown as plain text and never runs. |
 | 14 | Invalid input causes a server error | Low | Medium | 2 | `sort=bogus` returns a 500. Shoppers can't reach this through the UI, but links and API users can. | Send unknown sort options and bad prices to the API; expect a clear error, never a 500. |
-| 15 | An empty search leaves old results on screen | Medium | Low | 2 | Confusing, but easy to recover from. | Search "xyzzy", clear the box, press Search; check the page resets. |
+| 15 | An empty search leaves old results on screen | Medium | Low | 2 | Confusing, but easy to recover from. The product owner has confirmed an empty search should show the full catalogue (Q3). | Search "xyzzy", clear the box, press Search; check the page resets. |
 | 16 | Names with numbers, capitals or accents sort in an odd order | Low | Low | 1 | A small annoyance; the current names sort correctly. | Sort by name; check mixed-case names and names with numbers. |
 
 ## 5. Scenarios
 
-Scenarios are grouped by risk, starting with the riskiest. Risks 5, 10, 13 and 16 aren't in my scope table, so they have no scenarios here. IDs are `R<risk>-<number>`, so R1-03 is the third scenario for risk 1.
+Scenarios are grouped by risk, starting with the riskiest. Risks 5, 10 and 16 aren't in my scope table, so they have no scenarios here. IDs are `R<risk>-<number>`, so R1-03 is the third scenario for risk 1.
 
 **Type:** each scenario starts with its type.
 - *Positive:* valid input that should work.
@@ -97,7 +130,10 @@ Scenarios are grouped by risk, starting with the riskiest. Risks 5, 10, 13 and 1
 **Source:** the one source the expected result rests on.
 - *Brief:* a quoted line from the product owner's capstone brief.
 - *API docs:* a quoted line from the Toolshop API spec (version 5.0.0), https://api.practicesoftwaretesting.com/api/documentation.
-- *A1–A25 (Q1–Q25):* an assumption I've stated in section 3. Tomorrow it is replaced by the product owner's answer to that question, and the expected result is updated if the answer differs.
+- *PO (Q1–Q17):* the product owner's answer to my question, received Thursday 10 December and quoted in section 3. It replaced my assumption.
+- *PO (not asked):* an answer the product owner gave on a topic I hadn't sent as a question.
+- *A1–A25:* an assumption I've stated in section 3. It stays the source where the product owner didn't answer, said "not decided", or wasn't asked. The bracket says which: *(Q2)* = asked but not answered, *(not decided)* or *(not asked)*.
+- *PO + A:* the product owner confirmed part of the expected result and my assumption covers the rest. Section 3 says which part is which. A source only moves fully to the product owner when their answer covers the **whole** expected result.
 
 What the app does today is never a source. It appears only in the Automate column, to describe a known defect. Where real products or prices are needed, the catalogue snapshot (section 6.1) supplies the data, but the source names the rule.
 
@@ -112,90 +148,92 @@ What the app does today is never a source. It appears only in the Automate colum
 | ID | Scenario | Steps | Expected result | Source of expected result | UI / API | Automate |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Risk 1: Search misses products that should match (score 9)** | | | | | | |
-| R1-01 | *Positive:* part of a word | 1. Take a catalogue snapshot. 2. Call `GET /products?q=pli`, every page. 3. Compare product ids. | Exactly the products whose name contains "pli": nothing extra, nothing missing. | A1 (Q1) | API | Yes |
-| R1-02 | *Positive:* text in the middle of a word | 1. Take a snapshot. 2. Call `/products?q=ammer` and `/products/search?q=ammer`, every page. | Both return every product whose name contains "ammer", including Sledgehammer. | A1 (Q1) | API | Known defect (today `/products/search` returns nothing) |
+| R1-01 | *Positive:* part of a word | 1. Take a catalogue snapshot. 2. Call `GET /products?q=pli`, every page. 3. Compare product ids. | Exactly the products whose name contains "pli": nothing extra, nothing missing. | PO (Q1) | API | Yes |
+| R1-02 | *Positive:* text in the middle of a word | 1. Take a snapshot. 2. Call `/products?q=ammer` and `/products/search?q=ammer`, every page. | Both return every product whose name contains "ammer", including Sledgehammer. | PO (Q1) | API | Known defect (today `/products/search` returns nothing) |
 | R1-03 | *Positive:* both search endpoints agree | 1. From the snapshot, build terms: the first word of 3 product names, and a 4-letter fragment from the middle of 3 names. 2. Call `/products?q=` and `/products/search?q=` with each term. | For each term, both endpoints return the same products, and those equal the expected set from the snapshot. | Brief: results "accurate" | API | Known defect (today they differ for mid-word fragments) |
-| R1-04 | *Positive:* capitals and extra spaces | Call `/products?q=` with `PLIERS`, `pliers`, `"  HAMMER  "` and `hammer`. | `PLIERS` gives the same result as `pliers`, and `"  HAMMER  "` the same as `hammer`. | A18 (Q18) | API | Yes |
-| R1-05 | *Positive:* two words in either order | Call with `combination pliers`, then `pliers combination`. | Both return the same products: every name containing both words. | A18 (Q18) | API | Yes |
+| R1-04 | *Positive:* capitals and extra spaces | Call `/products?q=` with `PLIERS`, `pliers`, `"  HAMMER  "` and `hammer`. | `PLIERS` gives the same result as `pliers`, and `"  HAMMER  "` the same as `hammer`. | PO (not asked) | API | Yes |
+| R1-05 | *Positive:* two words in either order | Call with `combination pliers`, then `pliers combination`. | Both return the same products: every name containing both words. | A18 (not asked) | API | Yes |
 | R1-06 | *Positive:* GET and QUERY agree | Send the same search as `GET /products/search?q=hammer` and as `QUERY /products/search` with body `{"q":"hammer"}`. | The same product ids, in the same order. | API docs: QUERY takes the "same keys as the GET query parameters" | API | Yes |
-| R1-07 | *Positive:* search in the UI | 1. Open the home page. 2. Search "hammer". 3. Read every product name on every page. | Every product whose name contains "hammer" (Sledgehammer included), and nothing else. "Searched for: hammer" is shown. | A1 (Q1) | UI | Known defect (today Sledgehammer is missing) |
+| R1-07 | *Positive:* search in the UI | 1. Open the home page. 2. Search "hammer". 3. Read every product name on every page. | Every product whose name contains "hammer" (Sledgehammer included), and nothing else. "Searched for: hammer" is shown. | PO (Q1) | UI | Known defect (today Sledgehammer is missing) |
 | R1-08 | *Positive:* sorting keeps the search results | 1. Search "hammer"; record the products. 2. Sort by Name (A–Z); record them again. | The same products, now in name order. | Brief: results "accurate" | UI | Known defect (today 6 become 7) |
 | R1-09 | *Negative:* no match | Call `/products?q=xyzzy` and `/products/search?q=xyzzy`. | 200, empty `data` list, `total` = 0. | API docs: 200 returns a paged response | API | Yes |
 | R1-10 | *Negative:* word only in descriptions | 1. From the snapshot, pick a word that appears in some descriptions but in no product name. 2. Search for it. | No products returned. | A2 (Q2) | API | Yes |
-| R1-11 | *Boundary:* one-character search | Pick a letter that appears in some names but not all (from the snapshot). Search for it. | Exactly the products whose name contains that letter. | A1 (Q1) | API | Yes |
+| R1-11 | *Boundary:* one-character search | Pick a letter that appears in some names but not all (from the snapshot). Search for it. | Exactly the products whose name contains that letter. | PO (Q1) | API | Yes |
 | R1-12 | *Boundary:* a full product name | Pick a full product name from the snapshot. Search for it exactly. | That product is returned, along with any other product whose name contains the full text. | Brief: "search for a product by name" | API | Yes |
 | **Risk 2: Products over $100 are hidden by default (score 9)** | | | | | | |
 | R2-01 | *Positive:* default view asks for every price | 1. Take a snapshot; note the highest price. 2. Open the home page, touching no filters. 3. Capture the products request. | The request has no price limit, or its upper limit is at least the highest price. | A8 (Q8) | UI | Known defect (today it sends `price,1,100`) |
 | R2-02 | *Positive:* most expensive product shows first, high to low | 1. Open the home page, touching no filters. 2. Sort by Price (High–Low). 3. Read the first product. | The first product is the most expensive one in the snapshot. | Brief: "sort the results by name and by price" | UI | Known defect (today $89.55, not the $178 Workbench) |
 | R2-03 | *Boundary:* slider covers the whole range | Read the slider's lowest and highest values, its step, and where its handles start. | Lowest ≤ the cheapest price; highest ≥ the dearest price; the handles start at the two ends. | A8 (Q8) | UI | Known defect (today the handles start at $1–$100) |
-| R2-04 | *Positive:* API price filter includes products over $100 | Call `between=price,<cheapest>,<dearest>` (from the snapshot), every page. | Every product in the snapshot is returned, including those over $100. | A7 (Q7) | API | Yes |
+| R2-04 | *Positive:* API price filter includes products over $100 | Call `between=price,<cheapest>,<dearest>` (from the snapshot), every page. | Every product in the snapshot is returned, including those over $100. | PO (Q7) | API | Yes |
 | R2-05 | *Boundary:* slider max at its top end | Move the max handle to its highest value with the keyboard; sort by Price (High–Low). | The most expensive product is first. | A8 (Q8) | UI | Yes |
 | **Risk 3: Test products ("TDO …") are shown to shoppers (score 9)** | | | | | | |
 | R3-01 | *Negative:* test products in the catalogue | 1. Fetch the whole catalogue. 2. List products whose name starts with "TDO" or whose description contains "Synthetic product". 3. Record their count, ids, categories and prices. | None found. | A16 (Q16) | API | Measure (reported as a data risk; the count is tracked across the week) |
 | R3-02 | *Negative:* test products seen by shoppers | 1. Search "TDO". 2. Tick each sub-category in turn and read the grid. | No "TDO" product is shown. | A16 (Q16) | UI | Measure |
 | **Risk 4: Searching ignores the price range already set (score 6)** | | | | | | |
-| R4-01 | *Positive:* price range, then search | 1. Set the slider max to $20 with the keyboard; wait for the grid. 2. Search "hammer". 3. Capture the request; read every price on every page. | The request includes the price range. The products are exactly those whose name contains "hammer" and whose price is $1–$20. | A4 (Q4) | UI | Known defect (today the $20.14 claw hammer shows) |
-| R4-02 | *Positive:* category, then search | 1. From the snapshot, pick a term that matches products in two or more sub-categories. 2. Tick one of them. 3. Search the term. | Only the matching products from the ticked sub-category. | A4 (Q4) | UI | Known defect (today the search request drops the category) |
-| R4-03 | *Positive:* sort, then search | 1. Sort by Price (Low–High). 2. Search "pliers". | The results are sorted low to high, and the sort control still shows that choice. | A4 (Q4) | UI | Yes |
-| R4-04 | *Positive:* changing the search keeps the filters | 1. Tick a sub-category and set a price range. 2. Search term A. 3. Search term B. | After step 3 the category and price range are still set, on screen and in the request, and the products match term B and both filters. | A4 (Q4) | UI | Known defect |
-| R4-05 | *Negative:* the filters leave nothing to find | 1. From the snapshot, pick a term and a price range with no product in common. 2. Set the range. 3. Search the term. | The no-results message is shown, not unfiltered results. | A4 (Q4) | UI | Known defect |
+| R4-01 | *Positive:* price range, then search | 1. Set the slider max to $20 with the keyboard; wait for the grid. 2. Search "hammer". 3. Capture the request; read every price on every page. | The request includes the price range. The products are exactly those whose name contains "hammer" and whose price is $1–$20. | PO (Q4) | UI | Known defect (today the $20.14 claw hammer shows) |
+| R4-02 | *Positive:* category, then search | 1. From the snapshot, pick a term that matches products in two or more sub-categories. 2. Tick one of them. 3. Search the term. | Only the matching products from the ticked sub-category. | PO (Q4) | UI | Known defect (today the search request drops the category) |
+| R4-03 | *Positive:* sort, then search | 1. Sort by Price (Low–High). 2. Search "pliers". | The results are sorted low to high, and the sort control still shows that choice. | PO (Q4) | UI | Yes |
+| R4-04 | *Positive:* changing the search keeps the filters | 1. Tick a sub-category and set a price range. 2. Search term A. 3. Search term B. | After step 3 the category and price range are still set, on screen and in the request, and the products match term B and both filters. | PO (Q4) | UI | Known defect |
+| R4-05 | *Negative:* the filters leave nothing to find | 1. From the snapshot, pick a term and a price range with no product in common. 2. Set the range. 3. Search the term. | The no-results message is shown, not unfiltered results. | PO (Q4) | UI | Known defect |
 | **Risk 6: Results don't match the filters after quick slider moves (score 6)** | | | | | | |
-| R6-01 | *Positive:* quick keyboard moves | 1. Search "hammer". 2. Focus the slider's max handle; press Left Arrow quickly 80 times (100 → 20). 3. Wait until no requests are pending. 4. Read every price. | Every product shown is inside the slider's final range, and they are exactly the "hammer" products in that range. | A23 (Q23) | UI | Yes, once per run |
-| R6-02 | *Negative:* an older response arrives last | 1. Delay the first products response by 2 s in the test browser. 2. Move the max from 100 to 20 in one step; the later response returns at once. 3. Wait for both. | The grid shows the result for the final range. The delayed response is ignored. | A23 (Q23) | UI | Known defect |
-| R6-03 | *Negative:* a new search overtakes an old one | 1. Delay the response for "pliers" by 2 s. 2. Search "pliers", then immediately "hammer". | The grid shows hammer products under "Searched for: hammer". | A23 (Q23) | UI | Known defect |
-| R6-04 | *Boundary:* the handles meet | Move the max handle down until it reaches the min handle. | Only products inside that range are shown, or the no-results message if none. | A7 (Q7) | UI | Yes |
-| R6-05 | *Negative:* fast mouse drag | Drag each handle quickly back and forth several times, with a HAR recording running. | As R6-01. The HAR file is kept as evidence of the request order. | A23 (Q23) | UI | Manual |
+| R6-01 | *Positive:* quick keyboard moves | 1. Search "hammer". 2. Focus the slider's max handle; press Left Arrow quickly 80 times (100 → 20). 3. Wait until no requests are pending. 4. Read every price. | Every product shown is inside the slider's final range, and they are exactly the "hammer" products in that range. | A23 (not asked) | UI | Yes, once per run |
+| R6-02 | *Negative:* an older response arrives last | 1. Delay the first products response by 2 s in the test browser. 2. Move the max from 100 to 20 in one step; the later response returns at once. 3. Wait for both. | The grid shows the result for the final range. The delayed response is ignored. | A23 (not asked) | UI | Known defect |
+| R6-03 | *Negative:* a new search overtakes an old one | 1. Delay the response for "pliers" by 2 s. 2. Search "pliers", then immediately "hammer". | The grid shows hammer products under "Searched for: hammer". | A23 (not asked) | UI | Known defect |
+| R6-04 | *Boundary:* the handles meet | Move the max handle down until it reaches the min handle. | Only products inside that range are shown, or the no-results message if none. | PO (Q7) | UI | Yes |
+| R6-05 | *Negative:* fast mouse drag | Drag each handle quickly back and forth several times, with a HAR recording running. | As R6-01. The HAR file is kept as evidence of the request order. | A23 (not asked) | UI | Manual |
 | **Risk 7: Search and filtering are slow, or the site stops responding (score 6)** | | | | | | |
 | R7-01 | *Positive:* API response time | Send 20 of each call one after another, with a 1 s pause between calls: plain list, search, category, price range, sort, all combined. | 95% answer within 1 s. Where the timing was taken from (WSL or CI) is recorded. | A11 (Q11) | API | Measure |
-| R7-02 | *Positive:* time for the UI to show results | For 10 searches and 10 filter changes, time from the action to the grid finishing its update. | 95% within 2 s. | A11 (Q11) | UI | Measure |
-| R7-03 | *Negative:* requests per slider movement | 1. Count products requests. 2. Move the max from 100 to 20 with the keyboard. 3. Wait 2 s. | One request, sent after the movement stops. | A24 (Q24) | UI | Known defect (today 80, one per step) |
+| R7-02 | *Positive:* time for the UI to show results | For 10 searches and 10 filter changes, time from the action to the grid finishing its update. | 95% within 2 s. | PO (Q11) + A11 | UI | Measure |
+| R7-03 | *Negative:* requests per slider movement | 1. Count products requests. 2. Move the max from 100 to 20 with the keyboard. 3. Wait 2 s. | One request, sent after the movement stops. | A24 (not asked) | UI | Known defect (today 80, one per step) |
 | R7-04 | *Positive:* first home page load | Load the home page with an empty cache; time until the first products show. | Within 2 s. | A11 (Q11) | UI | Measure |
 | **Risk 8: Changing a filter on a later page shows an empty or wrong page (score 4)** | | | | | | |
-| R8-01 | *Positive:* category while on page 2 | 1. Pick a sub-category with fewer products than one page holds (`per_page`, from the snapshot). 2. Go to page 2. 3. Tick it. | Page 1 is shown, holding every product in that sub-category. | A22 (Q22) | UI | Yes |
-| R8-02 | *Positive:* search while on page 2 | 1. Go to page 2. 2. Search a term with fewer matches than one page holds (from the snapshot). | Page 1 is shown, with all the matches. | A22 (Q22) | UI | Yes |
-| R8-03 | *Positive:* price range while on page 3 | 1. Go to page 3. 2. Narrow the price range until the snapshot says fewer than one page of products remain. | Page 1 is shown, with those products. | A22 (Q22) | UI | Yes |
-| R8-04 | *Boundary:* exactly one full page, and one more | On page 2, tick a sub-category with exactly `per_page` products, then one with `per_page` + 1 (from the snapshot; skipped if none exists). | Exactly one page: no page 2 link. One more: page 1 is full and page 2 holds 1. | A22 (Q22) | UI | Yes |
-| R8-05 | *Negative:* filter matches nothing while on page 2 | On page 2, search `xyzzy`. | The no-results message is shown, not an empty grid with page links. | A12 (Q12) | UI | Yes |
-| R8-06 | *Boundary:* the last page and one past it | Call `/products` with `page=last_page`, then `page=last_page+1`. | The last page holds the remaining products; one past it gives 200 with an empty `data` list. | A22 (Q22) | API | Yes |
+| R8-01 | *Positive:* category while on page 2 | 1. Pick a sub-category with fewer products than one page holds (`per_page`, from the snapshot). 2. Go to page 2. 3. Tick it. | Page 1 is shown, holding every product in that sub-category. | A22 (not asked) | UI | Yes |
+| R8-02 | *Positive:* search while on page 2 | 1. Go to page 2. 2. Search a term with fewer matches than one page holds (from the snapshot). | Page 1 is shown, with all the matches. | A22 (not asked) | UI | Yes |
+| R8-03 | *Positive:* price range while on page 3 | 1. Go to page 3. 2. Narrow the price range until the snapshot says fewer than one page of products remain. | Page 1 is shown, with those products. | A22 (not asked) | UI | Yes |
+| R8-04 | *Boundary:* exactly one full page, and one more | On page 2, tick a sub-category with exactly `per_page` products, then one with `per_page` + 1 (from the snapshot; skipped if none exists). | Exactly one page: no page 2 link. One more: page 1 is full and page 2 holds 1. | A22 (not asked) | UI | Yes |
+| R8-05 | *Negative:* filter matches nothing while on page 2 | On page 2, search `xyzzy`. | The no-results message is shown, not an empty grid with page links. | PO (Q12) | UI | Yes |
+| R8-06 | *Boundary:* the last page and one past it | Call `/products` with `page=last_page`, then `page=last_page+1`. | The last page holds the remaining products; one past it gives 200 with an empty `data` list. | A22 (not asked) | API | Yes |
 | **Risk 9: Prices at the edge of the range are dropped or wrongly included (score 4)** | | | | | | |
-| R9-01 | *Boundary:* exact price as both limits | Pick a real price X from the snapshot. Call `between=price,X,X`. | Every product priced exactly X, and nothing else. | A7 (Q7) | API | Yes |
-| R9-02 | *Boundary:* one cent either side | Call `between=price,X+0.01,<dearest>` and `between=price,<cheapest>,X-0.01`. | The product priced X is in neither result. | A7 (Q7) | API | Yes |
-| R9-03 | *Positive:* range with real prices as edges | Pick two real prices L < H. Call `between=price,L,H`. | Every product priced from L to H, including both edges. | A7 (Q7) | API | Yes |
-| R9-04 | *Boundary:* the cheapest and dearest prices as limits | Call `between=price,<cheapest>,<dearest>`. | The whole catalogue. | A7 (Q7) | API | Yes |
-| R9-05 | *Boundary:* whole-dollar slider and prices with cents | 1. Pick a product priced with cents, e.g. $20.14. 2. Set the slider max to $20, then $21. | Left out at $20, included at $21. | A7 (Q7) | UI | Yes |
-| R9-06 | *Positive:* decimal formats | Call `between=price,10,20`, `price,10.0,20.00` and `price,10.00,20`. | All three return the same products. | A20 (Q20) | API | Yes |
+| R9-01 | *Boundary:* exact price as both limits | Pick a real price X from the snapshot. Call `between=price,X,X`. | Every product priced exactly X, and nothing else. | PO (Q7) | API | Yes |
+| R9-02 | *Boundary:* one cent either side | Call `between=price,X+0.01,<dearest>` and `between=price,<cheapest>,X-0.01`. | The product priced X is in neither result. | PO (Q7) | API | Yes |
+| R9-03 | *Positive:* range with real prices as edges | Pick two real prices L < H. Call `between=price,L,H`. | Every product priced from L to H, including both edges. | PO (Q7) | API | Yes |
+| R9-04 | *Boundary:* the cheapest and dearest prices as limits | Call `between=price,<cheapest>,<dearest>`. | The whole catalogue. | PO (Q7) | API | Yes |
+| R9-05 | *Boundary:* whole-dollar slider and prices with cents | 1. Pick a product priced with cents, e.g. $20.14. 2. Set the slider max to $20, then $21. | Left out at $20, included at $21. | PO (Q7) | UI | Yes |
+| R9-06 | *Positive:* decimal formats | Call `between=price,10,20`, `price,10.0,20.00` and `price,10.00,20`. | All three return the same products. | A20 (not asked) | API | Yes |
 | R9-07 | *Negative:* min above max | Call `between=price,50,10`. | A clear 4xx error. | A14 (Q14) | API | Known defect (today an empty 200) |
 | **Risk 11: Sort is wrong across pages (score 3)** | | | | | | |
-| R11-01 | *Positive:* price low to high, every page | Call `sort=price,asc`, every page; join the pages. | Prices never go down, including where pages meet. | A10 (Q10) | API | Yes |
-| R11-02 | *Positive:* price high to low, every page | As R11-01, with `price,desc`. | Prices never go up. | A10 (Q10) | API | Yes |
-| R11-03 | *Positive:* name A–Z and Z–A, every page | Call `sort=name,asc` and `name,desc`, every page; join the pages. | The names are in alphabetical order (or reverse), ignoring capitals. | A21 (Q21) | API | Yes |
+| R11-01 | *Positive:* price low to high, every page | Call `sort=price,asc`, every page; join the pages. | Prices never go down, including where pages meet. | PO (Q10) | API | Yes |
+| R11-02 | *Positive:* price high to low, every page | As R11-01, with `price,desc`. | Prices never go up. | PO (Q10) | API | Yes |
+| R11-03 | *Positive:* name A–Z and Z–A, every page | Call `sort=name,asc` and `name,desc`, every page; join the pages. | The names are in alphabetical order (or reverse), ignoring capitals. | A21 (not asked) | API | Yes |
 | R11-04 | *Positive:* sort with search and filters | Call `/products` with `q`, `by_category`, `between` and `sort=price,asc`, as GET and as QUERY. | The products match all three filters and are sorted by price. GET and QUERY agree. | Brief: "narrow the results" and "sort the results" | API | Yes |
-| R11-05 | *Positive:* sort in the UI, every page | 1. Sort by Price (Low–High). 2. Read every page. | Each page's first price is ≥ the previous page's last price, and the joined pages hold every product. | A10 (Q10) | UI | Yes |
-| R11-06 | *Positive:* sort stays when other things change | 1. Sort by Name (Z–A). 2. Go to page 2. 3. Tick a sub-category. | The sort is still applied and still shown after each step. | A4 (Q4) | UI | Yes |
-| R11-07 | *Boundary:* equal values across a page break | From the snapshot, find a price or name shared by several products. Sort by it, every page. | Every product appears exactly once across all pages: none repeated or missing at the page breaks. | A21 (Q21) | API | Yes |
+| R11-05 | *Positive:* sort in the UI, every page | 1. Sort by Price (Low–High). 2. Read every page. | Each page's first price is ≥ the previous page's last price, and the joined pages hold every product. | PO (Q10) | UI | Yes |
+| R11-06 | *Positive:* sort stays when other things change | 1. Sort by Name (Z–A). 2. Go to page 2. 3. Tick a sub-category. | The sort is still applied and still shown after each step. | PO (Q4) | UI | Yes |
+| R11-07 | *Boundary:* equal values across a page break | From the snapshot, find a price or name shared by several products. Sort by it, every page. | Every product appears exactly once across all pages: none repeated or missing at the page breaks. | A21 (not decided) | API | Yes |
 | R11-08 | *Boundary:* sorting one result, and none | Sort a search that matches exactly one product (from the snapshot), then one that matches none (`xyzzy`). | One: that product, no error. None: 200 with an empty list. | API docs: 200 returns a paged response | API | Yes |
 | **Risk 12: The category filter returns wrong or missing products (score 3)** | | | | | | |
 | R12-01 | *Positive:* each sub-category | For every sub-category in `GET /categories/tree`, call `/products?by_category=<id>`, every page. | Exactly the products in that sub-category, and nothing from another. | Brief: "narrow the results by category" | API | Yes |
 | R12-02 | *Positive:* parent category | Call `/products?by_category=<parent id>` for each parent in the tree. | Every product in its sub-categories. | A5 (Q5) | API | Known defect (today 0 products) |
 | R12-03 | *Positive:* two categories at once | Call `by_category=<id1>,<id2>`. | Products from either category. | A6 (Q6) | API | Yes |
-| R12-04 | *Positive:* UI category list matches the API | Read every category name in the UI's filter list. | The same names and nesting as `GET /categories/tree`. | A25 (Q25) | UI | Yes |
+| R12-04 | *Positive:* UI category list matches the API | Read every category name in the UI's filter list. | The same names and nesting as `GET /categories/tree`. | A25 (not asked) | UI | Yes |
 | R12-05 | *Positive:* tick a parent in the UI | Tick the first parent category in the tree (e.g. "Hand Tools"). | All its sub-categories become ticked; the grid shows every product in them. | A5 (Q5) | UI | Yes |
 | R12-06 | *Positive:* tick, then untick | 1. Tick a sub-category; read every page. 2. Untick it. | Step 1 shows only that sub-category's products. After step 2, all products show again. | Brief: "narrow the results by category" | UI | Yes |
-| R12-07 | *Negative:* a sub-category with no products | Pick a sub-category with no products (from the snapshot; skipped if none). Filter by it in the API and the UI. | API: 200, empty list. UI: the no-results message. | A12 (Q12) | API + UI | Yes |
+| R12-07 | *Negative:* a sub-category with no products | Pick a sub-category with no products (from the snapshot; skipped if none). Filter by it in the API and the UI. | API: 200, empty list. UI: the no-results message. | PO (Q12) | API + UI | Yes |
 | R12-08 | *Negative:* category that doesn't exist | Call `by_category=does-not-exist`. | An empty list or a 404, never a 500. | API docs: 404 "when the resource is not found" | API | Yes |
+| **Risk 13: Search text containing code runs on the page (score 3)** | | | | | | |
+| R13-01 | *Negative:* special characters and HTML in the search box | 1. Open the home page. 2. Search each of `<script>alert(1)</script>`, `<b>bold</b>`, `%`, `'` and `&` in turn. 3. Each time, read the "Searched for" label and the grid. | The label shows the text exactly as typed, with no bold text and no dialog. The grid shows the matching products or the no-results message, never a blank page or an error. | PO (not asked) | UI | Yes |
 | **Risk 14: Invalid input causes a server error (score 2)** | | | | | | |
 | R14-01 | *Negative:* unknown sort field | Call `/products?sort=bogus`. | A 4xx with a clear message. | A14 (Q14) | API | Known defect (today 500) |
 | R14-02 | *Negative:* unknown sort direction | Call `/products?sort=price,sideways`. | A 4xx. | A14 (Q14) | API | Known defect (today silently ascending) |
 | R14-03 | *Negative:* non-numeric price | Call `between=price,abc,10`. | A 4xx. | A14 (Q14) | API | Known defect (today a silent 200) |
 | R14-04 | *Negative:* badly formed price range | Call `between=price,10`, `between=weight,1,10` and `between=price,-5,10`. | A 4xx for each, never a 500. | A14 (Q14) | API | Yes |
 | R14-05 | *Negative:* bad page numbers | Call with `page=0`, `page=-1` and `page=abc`. | A 4xx for each, never a 500. | A14 (Q14) | API | Yes |
-| R14-06 | *Negative:* special characters in search | Call `/products?q=` with `%`, `_`, `'` and `&`. | Never a 500. Each character is matched literally: only names that contain it. | A19 (Q19) | API | Yes |
-| R14-07 | *Boundary:* very long search | Call `/products?q=` with a 1,000-character string. | A 200 with no products, or a 4xx. Never a 500. | A19 (Q19) | API | Yes |
+| R14-06 | *Negative:* special characters in search | Call `/products?q=` with `%`, `_`, `'` and `&`. | Never a 500. Each character is matched literally: only names that contain it. | PO (not asked) | API | Yes |
+| R14-07 | *Boundary:* very long search | Call `/products?q=` with a 1,000-character string. | A 200 with no products, or a 4xx. Never a 500. | A19 (not decided) | API | Yes |
 | R14-08 | *Negative:* QUERY with a non-JSON body | Send `QUERY /products` with a plain-text body. | 415. | API docs: 415 "the criteria must be sent as application/json" | API | Yes |
 | **Risk 15: An empty search leaves old results on screen (score 2)** | | | | | | |
-| R15-01 | *Negative:* empty search box | 1. Search "xyzzy". 2. Clear the box. 3. Press Search. | "Searched for" and the no-results message disappear; all products show. | A3 (Q3) | UI | Known defect (today nothing happens) |
-| R15-02 | *Boundary:* only spaces | 1. Search "xyzzy". 2. Type three spaces. 3. Press Search. | As R15-01. | A3 (Q3) | UI | Yes |
-| R15-03 | *Positive:* the X button | 1. Search "hammer". 2. Press X. | The search box and "Searched for" are cleared; all products show. | A3 (Q3) | UI | Yes |
+| R15-01 | *Negative:* empty search box | 1. Search "xyzzy". 2. Clear the box. 3. Press Search. | "Searched for" and the no-results message disappear; all products show. | PO (Q3) + A3 | UI | Known defect (today nothing happens) |
+| R15-02 | *Boundary:* only spaces | 1. Search "xyzzy". 2. Type three spaces. 3. Press Search. | As R15-01. | PO (Q3) + A3 | UI | Yes |
+| R15-03 | *Positive:* the X button | 1. Search "hammer". 2. Press X. | The search box and "Searched for" are cleared; all products show. | PO (Q3) + A3 | UI | Yes |
 
 ## 6. Test data and environment
 
@@ -262,7 +300,7 @@ Scenarios marked *Known defect* check behaviour that is wrong on the live site t
 - CI stays green when only known problems are present.
 - When a defect is fixed, the test passes unexpectedly and CI flags it, so the fix gets noticed.
 
-Scenarios marked *Measure* record a number in the report and never fail the run until the product owner agrees a limit (Q11).
+Scenarios marked *Measure* record a number in the report and never fail the run. For speed, the product owner gave a limit of "about 2 seconds under normal conditions" (Q11). The report compares each timing with 2 s, but it doesn't fail CI: a shared public site tested from CI isn't "normal conditions", so a hard limit would fail at random.
 
 ## 7. Release criteria
 
