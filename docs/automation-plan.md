@@ -22,17 +22,17 @@ The cases are in the order I'll automate them, riskiest first. If time runs out,
 - **If they still tie, a confirmed rule before an assumption.** A failure against the product owner's answer is firm evidence for a hold. A failure against my own assumption can still be argued.
 - **For the same risk, API before UI.** The API case proves the expected-result logic that the UI case reuses, so a later UI failure points straight at the page, not the data.
 
-**Cases 1–4 were planned to cover every hold trigger this list automates (H1, H2, H3; test plan, section 7.2).** Case 4 (R4-01) was not automated, so H1 and H3 have automated evidence and H2 must be checked by hand before the recommendation is made. Cases 5–8 add confidence, but none of them can turn a hold into a ship.
+**Cases 1–4 were planned to cover every hold trigger this list automates (H1, H2, H3; test plan, section 7.2).** Case 4 (R4-01) was not automated, so H1 and H3 have automated evidence, and H2's evidence comes from R4-01 run by hand, which failed (DEF-006). Cases 5–8 add confidence, but none of them can turn a hold into a ship.
 
 | # | Scenario | Level | Risk (score) | Source | Feeds | Status today |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | R1-01 + R1-02: search for part of a word and for text in the middle of a word | API | 1 (9) | PO (Q1) | H1 hold | R1-01 passes; R1-02 is a known defect |
 | 2 | R1-07: search "hammer" in the UI | UI | 1 (9) | PO (Q1) | H1 hold | Known defect |
 | 3 | R2-02: the default view, sorted price high to low, shows the most expensive product first | UI | 2 (9) | A8 (Q8, not answered) | H3 hold | Known defect |
-| 4 | R4-01: set a price range, then search | UI | 4 (6) | PO (Q4) | H2 hold | Not automated (see README) |
+| 4 | R4-01: set a price range, then search | UI | 4 (6) | PO (Q4) | H2 hold | Not automated; run by hand: Fail, DEF-006 (see README) |
 | 5 | R9-01 + R9-02: an exact price as both limits, and one cent either side | API | 9 (4) | PO (Q7) | Regression | Passes |
 | 6 | R12-01: each sub-category returns exactly its own products | API | 12 (3) | Brief | Regression | Passes |
-| 7 | R13-01: special characters and HTML in the UI search box | UI | 13 (3) | PO (not asked) | Security and page stability | Not automated (see README) |
+| 7 | R13-01: special characters and HTML in the UI search box | UI | 13 (3) | PO (not asked) | Security and page stability | Not automated; run by hand: Pass (see README) |
 | 8 | R14-01: an unknown sort value | API | 14 (2) | A14 (Q14, not answered) | Known risk | Known defect (500) |
 
 **Why each case sits where it does:**
