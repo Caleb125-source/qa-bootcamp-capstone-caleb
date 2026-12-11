@@ -4,6 +4,8 @@ Automated UI and API tests for the product search, filter and sort features of t
 
 This repo contains no application. The tests run against the live Toolshop site and its API.
 
+> **Recommendation: hold release 2.4.** Search misses products (DEF-001) and searching drops the price range (DEF-006), and too many high-risk scenarios didn't run. It assumes the live site behaves like 2.4. Full reasoning, evidence and what would change it: [docs/release-recommendation.md](docs/release-recommendation.md).
+
 ## Run the tests
 
 Before you start: install [Node.js](https://nodejs.org/) (the current LTS version), clone this repo, and open a terminal in its folder. Then run:
@@ -52,8 +54,8 @@ These hold triggers (test plan, section 7.2) have automated evidence: **H1** (se
 
 | Scenario | What it checks | Result |
 | --- | --- | --- |
-| R4-01 | Set a price range with the slider, then search: only products in the range are shown | **Fail:** the slider jumped back to $100 and the $20.14 Claw Hammer was shown (DEF-006) |
-| R13-01 | Special characters and HTML in the search box are shown as plain text and never break the page | **Pass:** `<script>` and `<b>bold</b>` shown as plain text, with no pop-up. Single characters do nothing (DEF-007). |
+| R4-01 | Set a price range with the slider, then search: only products in the range are shown | **Fail:** the slider jumped back to $100 and the $20.14 Claw Hammer was shown (DEF-006). Re-run with [screenshots](docs/evidence/DEF-006-step3-after-search-range-back-to-100-2026-12-11.png). |
+| R13-01 | Special characters and HTML in the search box are shown as plain text and never break the page | **Pass:** `<script>` and `<b>bold</b>` shown as plain text, with no pop-up. Single characters do nothing (DEF-007). [Screenshot](docs/evidence/R13-01-script-shown-as-plain-text-2026-12-11.png). |
 
 **Not tested.** 64 of the 74 scenarios in the test plan were skipped. The Status column in [section 5 of the test plan](docs/test-plan.md) gives the reason for each. For the release decision, this means:
 - **H2** (results outside the selected filters) has evidence by hand only (R4-01, failed).
@@ -79,7 +81,7 @@ These tests fail because of a confirmed product defect. Each is marked `test.fai
 | DEF-004 | Low | R14-01 | `GET /products?sort=bogus` returns 500 instead of a clear 4xx |
 
 **Found, but not marked in the suite:**
-- **DEF-006** (High): searching resets the price range. Found by hand (R4-01), and there is no automated test for it.
+- **DEF-006** (High): searching resets the price range. Found by hand (R4-01) and re-run on 11 Dec with screenshots ([DEF-006 report](docs/defects.md#defect-def-006-searching-resets-the-price-range-the-shopper-set)). There is no automated test for it.
 - **DEF-002, DEF-005, DEF-007**: possible defects (rentals in search, negative prices, short searches ignored). They wait for the product owner to confirm the expected behaviour.
 
 Full reports, with steps, evidence and the source of each expected result: [docs/defects.md](docs/defects.md).
@@ -110,10 +112,12 @@ npx tsc -p .                        # type check: Playwright doesn't do this, so
 | `tests/helpers/` | `catalogue.ts` reads the live catalogue. `api.ts` reads every page of a list and checks each status code. |
 | `tests/smoke.spec.ts` | Checks that the site is reachable |
 | `scripts/check.ts` | The optional setup check run by `npm run check` |
+| `docs/evidence/` | Screenshots from the scenarios run by hand, named by defect or scenario ID and date |
 | `.github/workflows/playwright.yml` | CI: runs every test on each push to `main` and each pull request into it, and keeps the HTML report for 7 days |
 
 ## Documents
 
+- [Release recommendation](docs/release-recommendation.md): hold, with the evidence for each claim, the gaps, and what would change the call.
 - [Test plan](docs/test-plan.md): scope, assumptions and the product owner's answers, risks, scenarios with what was built, and release criteria.
 - [Automation plan](docs/automation-plan.md): which scenarios are automated, in risk order, and why.
 - [Defect log](docs/defects.md): DEF-001 to DEF-007, each with its steps, evidence, severity and the source of its expected result.

@@ -79,6 +79,7 @@ Search shows only products from the shop catalogue, so "crane" shows the no-resu
 
 - The two API responses above.
 - The UI showing "Searched for: crane" with the Crane card.
+- Screenshot, 11 Dec 2026: "1 product found for 'Crane'", and the search response in the network log shows `"is_rental": true` ([screenshot](evidence/DEF-002-crane-shown-in-search-is-rental-2026-12-11.png)).
 - Across the whole catalogue, `/products?q=a` returns 33 products and `/products/search?q=a` returns 35. The extra two are Crane and Excavator, both rentals.
 
 **Severity: Medium** (if confirmed)
@@ -214,6 +215,10 @@ Search and the price range apply together, so only hammers priced from $1 to $20
 **Evidence**
 
 - Scenario R4-01 run by hand on 11 Dec 2026 and recorded as Fail in the test plan: the slider returned to $100 after the search, and the $20.14 Claw Hammer with Fiberglass Handle was in the results.
+- Re-run by hand on 11 Dec 2026, with screenshots. Same result: the slider went back to $100.
+  1. [Price range set to $1–$20](evidence/DEF-006-step1-price-range-set-to-20-2026-12-11.png): only products up to $20 are shown.
+  2. ["hammer" typed, range still $1–$20](evidence/DEF-006-step2-hammer-typed-range-still-20-2026-12-11.png).
+  3. [After clicking Search](evidence/DEF-006-step3-after-search-range-back-to-100-2026-12-11.png): the slider shows $1–$100 and "6 products found for 'hammer'". The $20.14 hammer isn't in the visible part of the grid in this screenshot.
 
 **Severity: High**
 
@@ -245,6 +250,7 @@ Every search runs, and if nothing matches, the page says so.
 **Evidence**
 
 - Running R13-01 by hand: `%`, `'` and `&` each did nothing.
+- Screenshot, 11 Dec 2026: after searching `$`, the products are unchanged and the network log (Fetch/XHR) has no `search` request ([screenshot](evidence/DEF-007-one-character-search-sends-no-request-2026-12-11.png)).
 - The browser's network log: **no request** to `/products/search` for `%`, `'`, `&`, `a`, `a%` or `%a`; `50%` sends `QUERY /products/search` with `{"q":"50%"}`. So the page blocks the search before it reaches the API.
 - The API itself handles these characters: `GET /products/search?q=%25`, `q=%27` and `q=%26` all return 200.
 
