@@ -11,6 +11,8 @@ Each report follows the team template. Every defect was repeated more than once 
 | DEF-003 | The default view hides every product over $100 | High | Confirmed | R2-02 (UI) |
 | DEF-004 | An unknown sort value gives a 500 server error | Low | Confirmed | R14-01 (API) |
 | DEF-005 | Products with a negative and a zero price are in the shop catalogue | Low | Possible | None yet |
+| DEF-006 | Searching resets the price range the shopper set | High | Confirmed | R4-01 (by hand) |
+| DEF-007 | Searches shorter than 3 characters do nothing, with no message | Low | Possible | Found while running R13-01 by hand |
 
 The live site's footer shows v2.5. Every report assumes it behaves like release 2.4 (assumption A15).
 
@@ -159,3 +161,60 @@ Every product in the shop catalogue has a price above zero, and only real catego
 Most likely test data that won't be in production. If real products can be created with a negative price, price sorting, price filters and order totals would break.
 
 **Question for the product owner:** can a product be created with a zero or negative price, and will this data exist in production?
+
+---
+
+## Defect DEF-006: searching resets the price range the shopper set
+
+- **Where:** the home page: the price slider, then the search box
+- **Environment:** Chrome, by hand · 11 Dec 2026 · https://practicesoftwaretesting.com
+
+**Steps to repeat**
+1. Open the home page and wait for the products to load.
+2. Click the slider's right-hand (max) handle and press Left Arrow until it shows 20. Wait for the grid to update.
+3. Type "hammer" in the search box and click Search.
+4. Look at the slider and read every price in the results.
+
+**Expected**
+Search and the price range apply together, so only hammers priced from $1 to $20 are shown, and the slider stays at $20.
+*Source: product owner, Q4: "Yes, all of them apply together." Q7: price range ends are included.*
+
+**Actual**
+- As soon as the search runs, the slider's max handle jumps back to $100.
+- The results include the **Claw Hammer with Fiberglass Handle at $20.14**, which is above the $20 limit the shopper set.
+
+**Evidence**
+- Scenario R4-01 run by hand on 11 Dec 2026 and recorded as Fail in the test plan: the slider returned to $100 after the search, and the $20.14 Claw Hammer with Fiberglass Handle was in the results.
+
+**Severity: High**
+A shopper who sets a budget sees products above it, and the filter they chose disappears without warning. It breaks behaviour the product owner confirmed, and it is hold trigger H2.
+
+---
+
+## Defect DEF-007 (possible): searches shorter than 3 characters do nothing, with no message
+
+- **Where:** the search box on the home page
+- **Environment:** Chrome, by hand, and Chromium (Playwright 1.65.1) to read the network log · 11 Dec 2026 · https://practicesoftwaretesting.com
+
+**Steps to repeat**
+1. Open the home page.
+2. Search `%`, then `'`, then `&`, then `a`, then `a%`.
+3. Search `50%`.
+
+**Expected**
+Every search runs, and if nothing matches, the page says so.
+*Source: product owner: "What if there are no results? A clear message, never a blank page." Special characters "are treated as plain text". Minimum search length: not asked, so not confirmed.*
+
+**Actual**
+- For every search of 1 or 2 characters, nothing happens: no "Searched for" label, no message, and the old products stay on screen.
+- `50%` (3 characters) searches normally: "Searched for: 50%".
+
+**Evidence**
+- Running R13-01 by hand: `%`, `'` and `&` each did nothing.
+- The browser's network log: **no request** to `/products/search` for `%`, `'`, `&`, `a`, `a%` or `%a`; `50%` sends `QUERY /products/search` with `{"q":"50%"}`. So the page blocks the search before it reaches the API.
+- The API itself handles these characters: `GET /products/search?q=%25`, `q=%27` and `q=%26` all return 200.
+
+**Severity: Low** (if confirmed)
+A shopper searching for a short term gets no feedback and may think search is broken. It doesn't show wrong results. It also means a one-character search (scenario R1-11) can't work in the UI.
+
+**Question for the product owner:** is a minimum search length of 3 characters intended? If so, should the page tell the shopper?

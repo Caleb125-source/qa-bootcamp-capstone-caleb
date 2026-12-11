@@ -58,6 +58,17 @@ Each test is named after its scenario ID in the [test plan](docs/test-plan.md). 
 | R14-01 | An unknown sort value gets a clear 4xx error, not a 500 | API | Known defect DEF-004 |
 | Smoke | The home page loads | UI | Passes |
 
+### Not done
+
+Two cases on the [automation plan](docs/automation-plan.md) were not automated. No code was started for either, so nothing is left half-written or skipped in the run.
+
+| Scenario | What it would check | Level | Why it isn't done |
+| --- | --- | --- | --- |
+| R4-01 | Set a price range with the slider, then search: only products in the range are shown | UI | It needs a helper that moves the price slider with the keyboard, and that wasn't built in time. |
+| R13-01 | Special characters and HTML typed in the search box are shown as plain text and never break the page | UI | Not reached: time ran out after the higher-risk cases. |
+
+**What this means for the release decision:** R4-01 was the only automated check for hold trigger **H2** (results that ignore the selected price range or category). H2 has no automated evidence, so it has to be checked by hand ([test plan](docs/test-plan.md), R4-01 steps) before a ship or hold call. R13-01 can't cause a hold on its own, but the page's handling of typed HTML is untested.
+
 No test hard-codes a product count, id or price. Each one reads the live catalogue from the API just before it acts and works out its expected result from that, because the shared catalogue changes during the day. The tests only read data, so there is nothing to clean up.
 
 ### Known issue: shared data changing mid-test
