@@ -5,7 +5,7 @@
 This assumes the live site behaves like release 2.4.
 
 - **Status:** Final, 11 Dec 2026
-- **Run of record:** the [CI run on `main`](https://github.com/Caleb125-source/qa-bootcamp-capstone-caleb/actions) for this commit ([test plan, section 7.1](test-plan.md#71-what-the-recommendation-rests-on))
+- **Run of record:** [CI run 48857738449 on `main`](https://github.com/Caleb125-source/qa-bootcamp-capstone-caleb/actions/runs/48857738449) ([test plan, section 7.1](test-plan.md#71-what-the-recommendation-rests-on))
 - **Release criteria:** hold triggers H1 to H7 ([test plan, section 7.2](test-plan.md#72-hold))
 
 ---
